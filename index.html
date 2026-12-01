@@ -1,11 +1,12 @@
 <!DOCTYPE html><html lang="lo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TaskFlow</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700&family=Noto+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#f4f5fb;--card:#fff;--tx:#1d2233;--mut:#7a8296;--bd:#e8eaf3;--pri:#6d5dfc;--ok:#16a34a;--warn:#f59e0b;--bad:#ef4444;--inf:#0ea5e9;--sb:#1b1730}
 [data-theme=dark]{--bg:#12141c;--card:#1c1f2b;--tx:#e8eaf3;--mut:#9aa3b8;--bd:#2b3040;--pri:#8b7dff;--ok:#34c26b;--warn:#f5b13d;--bad:#f46a6a;--inf:#38bdf8;--sb:#0e0f16}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 'Noto Sans Lao',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.55 'Noto Sans Lao','Noto Sans Thai',system-ui,sans-serif}
 .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
 aside{background:var(--sb);color:#c9c6dc;padding:18px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;overflow:auto;z-index:20}
 .lg{font-size:20px;font-weight:700;color:#fff;padding:4px 10px 14px}
@@ -54,11 +55,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .toast{position:fixed;right:18px;bottom:18px;background:var(--sb);color:#fff;padding:10px 16px;border-radius:12px;z-index:99;box-shadow:0 8px 24px #0005;animation:fi .25s}@keyframes fi{from{opacity:0;transform:translateY(8px)}}
 @media(max-width:800px){.top{margin:-14px -14px 14px;padding:10px 14px}}
 </style></head><body>
-<div id="login"><div class="l"><b>◆ TaskFlow</b><div><h1>ວາງແຜນ ຕິດຕາມ ແລະ ສົ່ງມອບວຽກ ໃນບ່ອນດຽວ</h1><p>ເຫັນຄວາມລ່າຊ້າກ່ອນມັນຈະເປັນບັນຫາ</p></div><small>✓ Gantt &amp; Dependency · ✓ ເກັບ Timeline ເກົ່າ · ✓ ສິດຕາມ Role</small></div><div class="r"><h2>ຍິນດີຕ້ອນຮັບ!</h2><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><div id="lerr" style="color:var(--bad)"></div><button class="pri" onclick="auth(0)">ເຂົ້າສູ່ລະບົບ</button><button class="b" onclick="auth(1)">ສ້າງບັນຊີ</button></div></div>
-<div class="app"><aside id="side"></aside><main><header class="top"><button class="b mb" onclick="$('#side').classList.toggle('open')">☰</button><div><h2 id="ttl"></h2><small id="sub"></small></div><span class="sp"></span><span id="live" class="tag"></span><select id="pf" onchange="PF=this.value;render()"></select><button class="b" onclick="theme()">◐</button></header><div id="v"></div></main></div>
+<div id="login"><div class="l"><b>◆ TaskFlow</b><div><h1>ວາງແຜນ ຕິດຕາມ ແລະ ສົ່ງມອບວຽກ ໃນບ່ອນດຽວ</h1><p>ເຫັນຄວາມລ່າຊ້າກ່ອນມັນຈະເປັນບັນຫາ</p></div><small>✓ Gantt &amp; Dependency · ✓ ເກັບ Timeline ເກົ່າ · ✓ ສິດຕາມ Role</small></div><div class="r"><select class="lsel" style="width:auto;align-self:flex-end" onchange="setLang(this.value)"></select><h2>ຍິນດີຕ້ອນຮັບ!</h2><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><div id="lerr" style="color:var(--bad)"></div><button class="pri" onclick="auth(0)">ເຂົ້າສູ່ລະບົບ</button><button class="b" onclick="auth(1)">ສ້າງບັນຊີ</button></div></div>
+<div class="app"><aside id="side"></aside><main><header class="top"><button class="b mb" onclick="$('#side').classList.toggle('open')">☰</button><div><h2 id="ttl"></h2><small id="sub"></small></div><span class="sp"></span><span id="live" class="tag"></span><select class="lsel" style="width:auto" onchange="setLang(this.value)"></select><select id="pf" onchange="PF=this.value;render()"></select><button class="b" onclick="theme()">◐</button></header><div id="v"></div></main></div>
 <dialog id="dlg"></dialog>
 <script>
-const CFG={url:'https://dumdfclzsbqdjmikwpha.supabase.co',key:'sb_publishable_lK4rHTHZ4i-BzS2KKUwg7Q_mO1VJwtU'}; /* ໃສ່ Supabase URL ແລະ anon key; ປະວ່າງ = ໂໝດ Demo */
+const CFG=window.APP_CFG||{url:'https://dumdfclzsbqdjmikwpha.supabase.co',key:'sb_publishable_lK4rHTHZ4i-BzS2KKUwg7Q_mO1VJwtU'}; /* ໃສ່ Supabase URL ແລະ anon key; ປະວ່າງ = ໂໝດ Demo */
 const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const D=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()+n);return fd(d)},days=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5),add=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return fd(d)};
@@ -165,11 +166,166 @@ if(n.updated_by&&n.updated_by!=me.id&&n.name)toast(`${nm(n.updated_by)} ${p.even
 if($('#dlg').open){if(EDIT&&EDIT==id&&n.updated_by!=me.id){const c=$('#cf');c.hidden=false;c.textContent=`⚠ ${nm(n.updated_by)} ເພິ່ງແກ້ໄຂວຽກນີ້ — ຖ້າບັນທຶກ ລະບົບຈະປະຕິເສດ. ກະລຸນາປິດແລ້ວເປີດໃໝ່`}}else render()}).subscribe(setLive)}
 const fmt=(k,v)=>v==null||v===''?'∅':/owner_id|created_by/.test(k)?nm(v):/parent_id|depends_on|project_id/.test(k)?((tk(v)||P.find(p=>p.id==v)||{}).name||'…'):v;
 function logRow(a){const o=a.old_data||{},n=a.new_data||{},ch=a.action=='UPDATE'?Object.keys(n).filter(k=>!['version','updated_at','updated_by'].includes(k)&&JSON.stringify(n[k])!=JSON.stringify(o[k])).map(k=>`${k}: ${E(fmt(k,o[k]))} → ${E(fmt(k,n[k]))}`).join('<br>'):'';
-return `<div class="n"><b>${E(nm(a.changed_by))}</b> ${{INSERT:'ສ້າງ',UPDATE:'ແກ້ໄຂ',DELETE:'ລຶບ'}[a.action]}${a.table_name=='tasks'?'ວຽກ':' Project'} "${E(n.name||o.name)}" <small style="color:var(--mut)">· ${new Date(a.changed_at).toLocaleString()}</small>${ch?`<br><small>${ch}</small>`:''}</div>`}
+return `<div class="n"><b>${E(nm(a.changed_by))}</b> ${{INSERT:'ເພີ່ມ',UPDATE:'ອັບເດດ',DELETE:'ລຶບອອກ'}[a.action]}${a.table_name=='tasks'?'ວຽກ':' Project'} "${E(n.name||o.name)}" <small style="color:var(--mut)">· ${new Date(a.changed_at).toLocaleString(LOC)}</small>${ch?`<br><small>${ch}</small>`:''}</div>`}
 function logV(){if(!sb)return '<div class="card">ໃຊ້ໄດ້ເມື່ອເຊື່ອມ Supabase</div>';sb.from('audit_log').select('*').order('changed_at',{ascending:false}).limit(100).then(r=>{const e=$('#lg');if(e)e.innerHTML=r.error?E(r.error.message):r.data.map(logRow).join('')||'ຍັງບໍ່ມີປະຫວັດ'});return '<div class="card"><div id="lg">ກຳລັງໂຫຼດ...</div></div>'}
 /* ---------- Gantt drag ---------- */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.gb');if(!b)return;const t=tk(b.dataset.id);if(!canEdit(t))return;drag={t,x:e.clientX,m:e.target.classList.contains('rs')?'r':'m',b,l:parseInt(b.style.left),w:parseInt(b.style.width),dd:0};b.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!drag)return;drag.dd=Math.round((e.clientX-drag.x)/GW);if(drag.m=='m')drag.b.style.left=drag.l+drag.dd*GW+'px';else drag.b.style.width=Math.max(GW,drag.w+drag.dd*GW)+'px'});
 document.addEventListener('pointerup',()=>{if(!drag)return;const{t,m,dd}=drag;drag=null;if(!dd)return;const ns=m=='m'?add(t.start_date,dd):t.start_date;let nd=add(t.due_date,dd);if(nd<ns)nd=ns;moveTask(t,ns,nd,'ລາກປັບໃນ Gantt')});
+/* ---------- i18n: ລາວ (ຕົ້ນສະບັບ) → EN / TH / ZH / KO ---------- */
+const LANGS={lo:'ລາວ',en:'English',th:'ไทย',zh:'中文',ko:'한국어'},LOCS={lo:'lo-LA',en:'en-GB',th:'th-TH',zh:'zh-CN',ko:'ko-KR'};
+const LG=localStorage.getItem('lang')||({en:'en',th:'th',zh:'zh',ko:'ko',lo:'lo'}[navigator.language.slice(0,2)]||'en'),LOC=LOCS[LG],CI={en:1,th:2,zh:3,ko:4}[LG];
+const DICT=`ວາງແຜນ ຕິດຕາມ ແລະ ສົ່ງມອບວຽກ ໃນບ່ອນດຽວ|Plan, track and deliver work in one place|วางแผน ติดตาม และส่งมอบงานในที่เดียว|在一个平台规划、跟踪并交付工作|계획부터 추적, 인도까지 한 곳에서
+ເຫັນຄວາມລ່າຊ້າກ່ອນມັນຈະເປັນບັນຫາ|Spot delays before they become problems|เห็นความล่าช้าก่อนกลายเป็นปัญหา|在延误演变成问题之前发现它|지연이 문제가 되기 전에 확인하세요
+ເກັບ Timeline ເກົ່າ|Timeline history|เก็บไทม์ไลน์เดิม|保留历史时间线|이전 타임라인 보관
+ສິດຕາມ Role|Role-based access|สิทธิ์ตามบทบาท|按角色授权|역할별 권한
+ຍິນດີຕ້ອນຮັບ!|Welcome!|ยินดีต้อนรับ!|欢迎！|환영합니다!
+ເຂົ້າສູ່ລະບົບ|Log in|เข้าสู่ระบบ|登录|로그인
+ສ້າງບັນຊີ|Create account|สร้างบัญชี|创建账号|계정 만들기
+ອອກຈາກລະບົບ|Log out|ออกจากระบบ|退出登录|로그아웃
+ກະລຸນາຢືນຢັນ Email|Please confirm your email|กรุณายืนยันอีเมล|请先验证邮箱|이메일 인증이 필요합니다
+ເມນູຫຼັກ|Main|เมนูหลัก|主菜单|메인
+ລາຍງານ|Reports|รายงาน|报告|보고서
+ຕັ້ງຄ່າ|Settings|ตั้งค่า|设置|설정
+ພາບລວມ ແລະ KPI|Overview and KPIs|ภาพรวมและ KPI|概览与 KPI|개요 및 KPI
+ສ້າງ ແລະ ຈັດການ Project|Create and manage projects|สร้างและจัดการโปรเจกต์|创建和管理项目|프로젝트 생성 및 관리
+ມອບໝາຍ ແລະ ອັບເດດ|Assign and update|มอบหมายและอัปเดต|分配与更新|할당 및 업데이트
+Gantt Chart ແລະ Deadline|Gantt chart and deadlines|แผนภูมิแกนต์และกำหนดส่ง|甘特图与截止日期|간트 차트와 마감일
+ປະເມີນຜົນ|Evaluation|ประเมินผล|评估|평가
+ຄະແນນ ແລະ Quality|Scores and quality|คะแนนและคุณภาพ|评分与质量|점수와 품질
+ສະຫຼຸບວຽກ|Work summary|สรุปงาน|工作总结|업무 요약
+ປະຈຳວັນ / ອາທິດ / ເດືອນ|Daily / weekly / monthly|รายวัน / รายสัปดาห์ / รายเดือน|每日 / 每周 / 每月|일간 / 주간 / 월간
+ວຽກໃກ້ກຳນົດ ແລະ ລ່າຊ້າ|Upcoming and overdue tasks|งานใกล้กำหนดและล่าช้า|临近与逾期任务|마감 임박 및 지연 작업
+ປະຫວັດການແກ້ໄຂ|Edit history|ประวัติการแก้ไข|修改历史|수정 기록
+ໃຜແກ້ຫຍັງ ແລະ ເມື່ອໃດ|Who changed what, and when|ใครแก้อะไร เมื่อไร|谁在何时修改了什么|누가 언제 무엇을 바꿨는지
+=ສະມາຊິກ|Members|สมาชิก|成员|멤버
+ຈັດການສິດ (Role)|Manage roles|จัดการสิทธิ์ (Role)|管理角色权限|역할 권한 관리
+ທຸກ Project|All projects|ทุกโปรเจกต์|所有项目|모든 프로젝트
+ຍັງບໍ່ເລີ່ມ|Not started|ยังไม่เริ่ม|未开始|시작 전
+ກຳລັງດຳເນີນ|In progress|กำลังดำเนินการ|进行中|진행 중
+ສຳເລັດແລ້ວ|Completed|เสร็จแล้ว|已完成|완료됨
+ສຳເລັດໃນໄລຍະນີ້|Completed this period|เสร็จในช่วงนี้|本期已完成|이번 기간 완료
+ສຳເລັດ|Done|เสร็จสิ้น|完成|완료
+ລ່າຊ້າ|Late|ล่าช้า|逾期|지연
+ສ່ຽງ|At risk|เสี่ยง|有风险|위험
+ວຽກທັງໝົດຈະສຳເລັດຕາມ Timeline ຫຼືບໍ່?|Will everything finish on schedule?|งานทั้งหมดจะเสร็จตามไทม์ไลน์หรือไม่?|所有任务能按时间线完成吗？|모든 작업이 일정대로 끝날까요?
+ວຽກທັງໝົດ|Total tasks|งานทั้งหมด|全部任务|전체 작업
+ຄວາມຄືບໜ້າ|Progress|ความคืบหน้า|进度|진행률
+ຄືບໜ້າ|Progress|ความคืบหน้า|进度|진행률
+ອັດຕາສຳເລັດ|Completion rate|อัตราความสำเร็จ|完成率|완료율
+ກຳລັງເຮັດ|Working|กำลังทำ|处理中|작업 중
+Workload ຂອງ Team|Team workload|ภาระงานของทีม|团队工作量|팀 업무량
+{n} ວຽກຄ້າງ|{1} open tasks|ค้าง {1} งาน|{1} 项待办|미완료 {1}건
+ບໍ່ມີການແຈ້ງເຕືອນ|No notifications|ไม่มีการแจ้งเตือน|没有通知|알림이 없습니다
+=ບໍ່ມີ|None|ไม่มี|无|없음
+— ບໍ່ມີ —|— None —|— ไม่มี —|— 无 —|— 없음 —
+ແຈ້ງເຕືອນ|Notifications|การแจ้งเตือน|通知|알림
+ຜົນຕ່າງ|Variance|ผลต่าง|差异|차이
+ແຜນ/ຈິງ (ມື້)|Plan/Actual (days)|แผน/จริง (วัน)|计划/实际（天）|계획/실제(일)
+ແຜນ + ຄືບໜ້າ|Plan + progress|แผน + ความคืบหน้า|计划 + 进度|계획 + 진행률
+=ແຜນ|Plan|แผน|计划|계획
+ຄາດການຈົບ|Forecast end|คาดว่าจะจบ|预计完成|예상 종료
+=ຜົນ|Result|ผล|结果|결과
+ລ່າຊ້າ {n} ມື້|Overdue by {1} days|ล่าช้า {1} วัน|逾期 {1} 天|{1}일 지연
+ຊ້າ {n} ມື້|Late {1} days|ช้า {1} วัน|延迟 {1} 天|{1}일 지연
+ຄາດວ່າຈະຊ້າ {n} ມື້|is forecast to be {1} days late|คาดว่าจะล่าช้า {1} วัน|预计延迟 {1} 天|{1}일 지연 예상
+ອີກ {n} ມື້|{1} days left|อีก {1} วัน|还有 {1} 天|{1}일 남음
+{n} ມື້|{1} days|{1} วัน|{1} 天|{1}일
+ມື້ນີ້|today|วันนี้|今天|오늘
+ທັນຕາມ Timeline|On schedule|ทันตามไทม์ไลน์|按计划进行|일정 내
+ທັນເວລາ|On time|ทันเวลา|准时|기한 내
+ວຽກທີ່ຕ້ອງເຮັດ|To do|งานที่ต้องทำ|待办任务|해야 할 작업
+ລ່າຊ້າ / ສ່ຽງ|Late / at risk|ล่าช้า / เสี่ยง|逾期 / 有风险|지연 / 위험
+Performance ຂອງ Team|Team performance|ผลงานของทีม|团队绩效|팀 성과
+=ວຽກ|Tasks|งาน|任务|작업
+ສົ່ງທັນເວລາ|On-time rate|ส่งทันเวลา|按时交付率|기한 내 제출률
+ຄະແນນ ⌀|Avg. score|คะแนนเฉลี่ย|平均分|평균 점수
+ຄະແນນ|Score|คะแนน|评分|점수
+ສ້າງ Project|Create project|สร้างโปรเจกต์|创建项目|프로젝트 만들기
+ສ້າງວຽກໃໝ່|New task|สร้างงานใหม่|新建任务|새 작업
+ສ້າງວຽກ|Create task|สร้างงาน|创建任务|작업 만들기
+=ແກ້ໄຂ|Edit|แก้ไข|编辑|수정
+ແກ້ໄຂວຽກ|Edit task|แก้ไขงาน|编辑任务|작업 수정
+ແກ້ໄຂ Project|Edit project|แก้ไขโปรเจกต์|编辑项目|프로젝트 수정
+=ລຶບ|Delete|ลบ|删除|삭제
+ລາຍລະອຽດ|Description|รายละเอียด|说明|설명
+ລຶບ Project ແລະ ວຽກທັງໝົດ?|Delete this project and all its tasks?|ลบโปรเจกต์และงานทั้งหมดหรือไม่?|删除该项目及其所有任务？|이 프로젝트와 모든 작업을 삭제할까요?
+ລຶບວຽກນີ້?|Delete this task?|ลบงานนี้หรือไม่?|删除此任务？|이 작업을 삭제할까요?
+=ລາຍການ|List|รายการ|列表|목록
+Board (ລາກວາງ)|Board (drag & drop)|บอร์ด (ลากวาง)|看板（拖放）|보드 (드래그)
+=ເລີ່ມ|Start|เริ่ม|开始|시작
+ເລີ່ມ → ກຳນົດ|Start → Due|เริ่ม → กำหนด|开始 → 截止|시작 → 마감
+ກຳນົດ|Due|กำหนด|截止|마감
+ເລີ່ມເຮັດ|Started|เริ่มทำ|已开始|시작함
+ສະຖານະ|Status|สถานะ|状态|상태
+ຕ້ອງຈົບ:|Requires:|ต้องเสร็จก่อน:|前置任务：|선행 작업:
+(ຍັງບໍ່ສຳເລັດ)|(not done)|(ยังไม่เสร็จ)|（未完成）|(미완료)
+ປັບ timeline {n} ຄັ້ງ|Timeline changed {1} times|ปรับไทม์ไลน์ {1} ครั้ง|时间线已调整 {1} 次|타임라인 {1}회 변경
++ຍ່ອຍ|+ Subtask|+ งานย่อย|+ 子任务|+ 하위 작업
+ເພີ່ມວຽກຍ່ອຍ|Add subtask|เพิ่มงานย่อย|添加子任务|하위 작업 추가
+ເວລາຈິງ|Actual time|เวลาจริง|实际时间|실제 시간
+Timeline ເດີມ|Original timeline|ไทม์ไลน์เดิม|原始时间线|원래 타임라인
+ລາກແຖບ = ຍ້າຍວັນ · ລາກຂອບຂວາ = ປ່ຽນ Due|Drag bar = move dates · drag right edge = change due date|ลากแถบ = ย้ายวัน · ลากขอบขวา = เปลี่ยนกำหนดส่ง|拖动条形 = 移动日期 · 拖动右边缘 = 修改截止日|막대 드래그 = 날짜 이동 · 오른쪽 끝 드래그 = 마감일 변경
+ຍັງບໍ່ມີວຽກສຳເລັດ|No completed tasks yet|ยังไม่มีงานที่เสร็จ|暂无已完成任务|완료된 작업이 없습니다
+ຍັງບໍ່ມີວຽກ|No tasks yet|ยังไม่มีงาน|暂无任务|작업이 없습니다
+ວຽກ / Owner|Task / Owner|งาน / Owner|任务 / Owner|작업 / Owner
+ປຽບທຽບ Timeline: ເດີມ vs ປັດຈຸບັນ|Timeline comparison: original vs current|เปรียบเทียบไทม์ไลน์: เดิม vs ปัจจุบัน|时间线对比：原始 vs 当前|타임라인 비교: 원래 vs 현재
+ເວີຊັນ|Version|เวอร์ชัน|版本|버전
+ເດີມ (v1)|Original (v1)|เดิม (v1)|原始 (v1)|원본 (v1)
+ປັດຈຸບັນ|Current|ปัจจุบัน|当前|현재
+ຍັງບໍ່ມີການປັບ Timeline|No timeline changes yet|ยังไม่มีการปรับไทม์ไลน์|尚无时间线调整|타임라인 변경 없음
+(ປ່ຽນ|(changed|(เปลี่ยน|（变更|(변경
+ປະເມີນວຽກທີ່ສຳເລັດ|Evaluate completed tasks|ประเมินงานที่เสร็จแล้ว|评估已完成任务|완료된 작업 평가
+(ສະເພາະ Manager/Admin)|(Manager/Admin only)|(เฉพาะ Manager/Admin)|（仅限 Manager/Admin）|(Manager/Admin 전용)
+=ຊ້າ|Delay|ล่าช้า|延迟|지연
+ດີຫຼາຍ|Excellent|ดีมาก|优秀|매우 좋음
+=ດີ|Good|ดี|良好|좋음
+ພໍໃຊ້|Fair|พอใช้|一般|보통
+ຕ້ອງປັບປຸງ|Needs improvement|ต้องปรับปรุง|需改进|개선 필요
+ໝາຍເຫດ|Notes|หมายเหตุ|备注|비고
+ປະຈຳວັນ|Daily|รายวัน|每日|일간
+ປະຈຳອາທິດ|Weekly|รายสัปดาห์|每周|주간
+ປະຈຳເດືອນ|Monthly|รายเดือน|每月|월간
+ຄົບກຳນົດ ແຕ່ຍັງບໍ່ສຳເລັດ|Due but not done|ครบกำหนดแต่ยังไม่เสร็จ|已到期但未完成|마감됐지만 미완료
+ລ່າຊ້າ ຕອນນີ້|Overdue now|ล่าช้าตอนนี้|当前逾期|현재 지연
+ແຍກຕາມ Owner|By owner|แยกตาม Owner|按负责人|Owner별
+ຄົບກຳນົດ (ຄ້າງ)|Due (open)|ครบกำหนด (ค้าง)|到期（未完成）|마감(미완료)
+ໃກ້ກຳນົດ|Due soon|ใกล้กำหนด|即将到期|마감 임박
+ຄວນເລີ່ມແລ້ວ|Should have started|ควรเริ่มแล้ว|应已开始|시작했어야 함
+ຕິດ Dependency (ລໍຖ້າ|Blocked by dependency (waiting for|ติด Dependency (รอ|被依赖阻塞（等待|의존성으로 막힘 (대기:
+=ຊື່|Name|ชื่อ|名称|이름
+ໃຊ້ໄດ້ເມື່ອເຊື່ອມ Supabase|Available once connected to Supabase|ใช้ได้เมื่อเชื่อมต่อ Supabase|连接 Supabase 后可用|Supabase 연결 후 사용 가능
+ກຳລັງໂຫຼດ...|Loading...|กำลังโหลด...|加载中...|불러오는 중...
+ຍັງບໍ່ມີປະຫວັດ|No history yet|ยังไม่มีประวัติ|暂无历史|기록이 없습니다
+ເພີ່ມວຽກ|added task|เพิ่มงาน|新增了任务|작업을 추가함
+ອັບເດດວຽກ|updated task|อัปเดตงาน|更新了任务|작업을 수정함
+ລຶບອອກວຽກ|deleted task|ลบงาน|删除了任务|작업을 삭제함
+ເພີ່ມ Project|added project|เพิ่มโปรเจกต์|新增了项目|프로젝트를 추가함
+ອັບເດດ Project|updated project|อัปเดตโปรเจกต์|更新了项目|프로젝트를 수정함
+ລຶບອອກ Project|deleted project|ลบโปรเจกต์|删除了项目|프로젝트를 삭제함
+ອັບເດດ "|updated "|อัปเดต "|更新了 "|수정함 "
+ສ້າງ "|created "|สร้าง "|创建了 "|생성함 "
+ບັນທຶກບໍ່ສຳເລັດ|Save failed|บันทึกไม่สำเร็จ|保存失败|저장 실패
+ມີຄົນອື່ນ ({s}) ແກ້ໄຂ "{s}" ກ່ອນທ່ານ.|Another user ({1}) edited "{2}" before you.|มีผู้ใช้อื่น ({1}) แก้ไข "{2}" ก่อนคุณ|其他用户（{1}）已先于您修改了“{2}”。|다른 사용자({1})가 먼저 "{2}"을(를) 수정했습니다.
+ລະບົບໂຫຼດຂໍ້ມູນລ່າສຸດໃຫ້ແລ້ວ ກະລຸນາກວດ ແລ້ວແກ້ໄຂໃໝ່.|The latest data has been loaded. Please review and edit again.|ระบบโหลดข้อมูลล่าสุดให้แล้ว กรุณาตรวจสอบแล้วแก้ไขใหม่|已加载最新数据，请检查后重新修改。|최신 데이터를 불러왔습니다. 확인 후 다시 수정하세요.
+ບັນທຶກ|Save|บันทึก|保存|저장
+ຍົກເລີກ|Cancel|ยกเลิก|取消|취소
+ຊື່ວຽກ|Task name|ชื่องาน|任务名称|작업 이름
+ຊື່ Project|Project name|ชื่อโปรเจกต์|项目名称|프로젝트 이름
+ເນື້ອຫາ / ຄຳອະທິບາຍ|Details / description|รายละเอียด / คำอธิบาย|内容 / 说明|내용 / 설명
+ວຽກຫຼັກ (ຖ້າເປັນວຽກຍ່ອຍ)|Parent task (if subtask)|งานหลัก (ถ้าเป็นงานย่อย)|父任务（如为子任务）|상위 작업 (하위 작업인 경우)
+Dependency (ຕ້ອງຈົບວຽກນີ້ກ່ອນ)|Dependency (must finish first)|Dependency (ต้องเสร็จก่อน)|依赖（须先完成）|의존 작업 (먼저 완료 필요)
+ເຫດຜົນທີ່ປັບ Timeline|Reason for timeline change|เหตุผลที่ปรับไทม์ไลน์|调整时间线的原因|타임라인 변경 사유
+ປະຫວັດ Timeline ເກົ່າ|Previous timeline history|ประวัติไทม์ไลน์เดิม|历史时间线记录|이전 타임라인 기록
+ກວດສອບຊື່ ແລະ ວັນທີ|Please check the name and dates|กรุณาตรวจสอบชื่อและวันที่|请检查名称和日期|이름과 날짜를 확인하세요`.split('\n').map(r=>r.split('|'));
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const RX=CI?DICT.filter(r=>r[CI]).sort((a,b)=>b[0].length-a[0].length).map(r=>{let k=r[0];const ex=k[0]=='=';if(ex)k=k.slice(1);const p=k.split(/(\{n\}|\{s\})/).map(x=>x=='{n}'?'(\\d+)':x=='{s}'?'(.*?)':esc(x)).join('');return[new RegExp(ex?'^\\s*'+p+'\\s*$':p,'g'),r[CI].replace(/\{(\d)\}/g,'$$$1')]}):[];
+const trs=s=>{if(!RX.length||!/[\u0E80-\u0EFF]/.test(s))return s;RX.forEach(([r,v])=>{s=s.replace(r,v)});return s};
+/*END_CORE*/
+function tx(n){if(!RX.length)return;if(n.nodeType==3){const v=trs(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return}if(n.nodeType!=1)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while(x=w.nextNode()){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(x.parentNode.nodeName))continue;const v=trs(x.nodeValue);if(v!==x.nodeValue)x.nodeValue=v}}
+const setLang=l=>{localStorage.setItem('lang',l);location.reload()};
+{const _al=window.alert.bind(window),_cf=window.confirm.bind(window);window.alert=m=>_al(trs(String(m)));window.confirm=m=>_cf(trs(String(m)))}
+document.documentElement.lang=LG;document.querySelectorAll('.lsel').forEach(e=>e.innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k==LG?'selected':''}>${v}</option>`).join(''));
+tx(document.body);new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(tx))).observe(document.body,{childList:true,subtree:true});
 boot();
 </script></body></html>
