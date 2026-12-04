@@ -69,6 +69,8 @@ aside>button:hover{background:color-mix(in srgb,var(--sbt) 8%,transparent)}.me{b
 
 .hl td{background:color-mix(in srgb,var(--pri) 14%,transparent)!important}
 .hvw{position:relative}.hvp{display:none;position:absolute;left:0;top:100%;z-index:25;width:min(560px,92vw);background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;box-shadow:0 10px 28px #0003}.hvw:hover .hvp,.hvw.open .hvp{display:block}
+
+.ci{padding:4px 6px;font-size:13px;width:100%}.ci:disabled{opacity:.75;background:transparent;border-color:transparent}
 </style></head><body>
 <div id="login"><div class="l"><b>◆ TaskFlow</b><div><h1>ວາງແຜນ ຕິດຕາມ ແລະ ສົ່ງມອບວຽກ ໃນບ່ອນດຽວ</h1><p>ເຫັນຄວາມລ່າຊ້າກ່ອນມັນຈະເປັນບັນຫາ</p></div><small>✓ Gantt &amp; Dependency · ✓ ເກັບ Timeline ເກົ່າ · ✓ ສິດຕາມ Role</small></div><div class="r"><select class="lsel" style="width:auto;align-self:flex-end" onchange="setLang(this.value)"></select><h2>ຍິນດີຕ້ອນຮັບ!</h2><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><div id="lerr" style="color:var(--bad)"></div><button class="pri" onclick="auth(0)">ເຂົ້າສູ່ລະບົບ</button><button class="b" onclick="auth(1)">ສ້າງບັນຊີ</button></div></div>
 <div class="app"><aside id="side"></aside><main><header class="top"><button class="b mb" onclick="$('#side').classList.toggle('open')">☰</button><div><h2 id="ttl"></h2><small id="sub"></small></div><span class="sp"></span><span id="live" class="tag"></span><select class="lsel" style="width:auto" onchange="setLang(this.value)"></select><select id="pf" onchange="PF=this.value;render()"></select><button class="b" onclick="theme()">◐</button><button class="b" onclick="themeDlg()">🎨</button></header><div id="v"></div></main></div>
@@ -438,11 +440,24 @@ Reset ປະຫວັດ|Reset history|Reset ประวัติ|重置历史|
 ວຽກຫຼັກ|Main task|งานหลัก|主任务|주 작업
 ວຽກຍ່ອຍ (ລະດັບ {n})|Subtask (level {1})|งานย่อย (ระดับ {1})|子任务（第 {1} 级）|하위 작업 ({1}단계)
 ລ້າງຕົວກັ່ນຕອງ|Clear filter|ล้างตัวกรอง|清除筛选|필터 해제
-ເອົາເມົ້າຈີ້ກຣາບເພື່ອເບິ່ງສາເຫດ|Hover over the chart to see the causes|เลื่อนเมาส์ไปที่กราฟเพื่อดูสาเหตุ|将鼠标移到图表上查看原因|차트 위에 마우스를 올려 원인 보기`.split('\n').map(r=>r.split('|'));
+ເອົາເມົ້າຈີ້ກຣາບເພື່ອເບິ່ງສາເຫດ|Hover over the chart to see the causes|เลื่อนเมาส์ไปที่กราฟเพื่อดูสาเหตุ|将鼠标移到图表上查看原因|차트 위에 마우스를 올려 원인 보기
+ວັນສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນເລີ່ມ|End date must not be before start date|วันสิ้นสุดต้องไม่ก่อนวันเริ่ม|结束日期不能早于开始日期|종료일은 시작일보다 빠를 수 없습니다
+ແກ້ໄຂໃນຕາຕະລາງ|Edited in table|แก้ไขในตาราง|在表格中修改|표에서 수정`.split('\n').map(r=>r.split('|'));
 const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=CI?DICT.filter(r=>r[CI]).sort((a,b)=>b[0].length-a[0].length).map(r=>{let k=r[0];const ex=k[0]=='=';if(ex)k=k.slice(1);const p=k.split(/(\{n\}|\{s\})/).map(x=>x=='{n}'?'(\\d+)':x=='{s}'?'(.*?)':esc(x)).join('');return[new RegExp(ex?'^\\s*'+p+'\\s*$':p,'g'),r[CI].replace(/\{(\d)\}/g,'$$$1')]}):[];
 const trs=s=>{if(!RX.length||!/[\u0E80-\u0EFF]/.test(s))return s;RX.forEach(([r,v])=>{s=s.replace(r,v)});return s};
 /*END_CORE*/
+/* ---------- v8: inline editing in tables ---------- */
+const di=(t,k)=>`<input type="date" class="ci" value="${t[k]||''}" ${canEdit(t)?'':'disabled'} onchange="setDate('${t.id}','${k}',this.value)">`;
+const pdi=(p,k)=>`<input type="date" class="ci" value="${p[k]||''}" ${mgr()?'':'disabled'} onchange="setPDate('${p.id}','${k}',this.value)">`;
+const BADD='ວັນສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນເລີ່ມ';
+function setField(id,k,v){const t=tk(id);if(!t)return;if(k=='name'&&!v.trim()){render();return}if((t[k]||'')==v)return;t[k]=v;put('tasks',t)}
+function setOwner(id,v){const t=tk(id);if(!t||t.owner_id==v)return;t.owner_id=v;put('tasks',t).then(()=>render())}
+function setDate(id,k,v){const t=tk(id);if(!t)return;
+if(k=='start_date'||k=='due_date'){const ns=k=='start_date'?v:t.start_date,nd=k=='due_date'?v:t.due_date;if(!v||nd<ns){alert(BADD);render();return}if(v==t[k])return;moveTask(t,ns,nd,'ແກ້ໄຂໃນຕາຕະລາງ');return}
+v=v||null;const a=k=='actual_start'?v:t.actual_start,e=k=='actual_end'?v:t.actual_end;if(a&&e&&e<a){alert(BADD);render();return}if(t[k]==v)return;t[k]=v;put('tasks',t).then(ok=>ok&&render())}
+function setPDate(id,k,v){const p=P.find(x=>x.id==id);if(!p)return;const a=k=='start_date'?v:p.start_date,e=k=='end_date'?v:p.end_date;if(!v||e<a){alert(BADD);render();return}if(p[k]==v)return;p[k]=v;put('projects',p).then(()=>render())}
+
 /* ---------- v7: navigation links, sub-sub tasks, inline remark ---------- */
 let TF='all',OF='all',HL=null;
 const tasksF=()=>tasks().filter(t=>(TF=='all'||st(t)==TF)&&(OF=='all'||t.owner_id==OF));
@@ -466,16 +481,16 @@ return `<div class="tw"><table class="rt" style="table-layout:fixed;width:${vis.
 function colDD(id){const opt=(id=='proj'?PCOL:TKC).filter(c=>c[4]!=2);return `<details class="dd" ${CDD?'open':''} ontoggle="CDD=this.open"><summary class="b" style="cursor:pointer">☰ ເລືອກຄໍລຳ (${opt.filter(c=>!HID[id].has(c[0])).length}/${opt.length}) ▾</summary><div class="ddp">${opt.map(c=>`<label class="ddi"><input type="checkbox" style="width:auto" ${HID[id].has(c[0])?'':'checked'} onchange="togH('${id}','${c[0]}',this.checked)"> ${c[1]}</label>`).join('')}<div class="row"><button class="b" onclick="resetCols('${id}')">ຄືນຄ່າເດີມ</button></div></div></details> <small style="color:var(--mut)">ລາກຂອບຫົວຄໍລຳເພື່ອປັບຄວາມກວ້າງ</small>`}
 const PCOL=[['ck','<input type="checkbox" style="width:auto" onchange="selAll(\'proj\',this.checked)">',p=>`<input type="checkbox" class="ck_proj" ${SEL.proj.has(p.id)?'checked':''} onchange="tog('proj','${p.id}',this.checked)" style="width:auto">`,44,2],
 ['no','ລຳດັບ',(p,i)=>i+1,70],['name','ຊື່ Project',p=>`<b style="cursor:pointer;color:var(--pri)" onclick="goProj('${p.id}')">${E(p.name)}</b>${p.description?`<br><small style="color:var(--mut)">${E(p.description)}</small>`:''}`,240,2],
-['ps','ວັນເລີ່ມ',p=>p.start_date,110],['pe','ວັນສິ້ນສຸດ',p=>p.end_date,110],['dur','ໄລຍະ',p=>days(p.start_date,p.end_date)+1+' ມື້',90],
+['ps','ວັນເລີ່ມ',p=>pdi(p,'start_date'),150],['pe','ວັນສິ້ນສຸດ',p=>pdi(p,'end_date'),150],['dur','ໄລຍະ',p=>days(p.start_date,p.end_date)+1+' ມື້',90],
 ['n','ວຽກ',p=>T.filter(t=>t.project_id==p.id).length,70],['dn','ສຳເລັດ',p=>T.filter(t=>t.project_id==p.id&&t.status=='done').length,80],
 ['pr','ຄືບໜ້າ',p=>{const ts=T.filter(t=>t.project_id==p.id),pr=Math.round(ts.reduce((s,t)=>s+t.progress,0)/(ts.length||1));return bar(pr)+`<small>${pr}%</small>`},130],
 ['fc','ຄາດການຈົບ',p=>fcEnd(p),120],['res','ຜົນ',p=>{const d=days(p.end_date,fcEnd(p));return d>0?`<span class="tag late">ຊ້າ ${d} ມື້</span>`:'<span class="tag done">ທັນເວລາ</span>'},130],
 ['act','',p=>(mgr()?`<button class="b" onclick="editProject('${p.id}')">ແກ້ໄຂ</button> <button class="b" onclick="delProject('${p.id}')">ລຶບ</button> `:'')+`<button class="b" onclick="showHist('projects','${p.id}')">🕘</button>`,210,2]];
 const TKC=[['ck','<input type="checkbox" style="width:auto" onchange="selAll(\'task\',this.checked)">',([t])=>`<input type="checkbox" class="ck_task" ${SEL.task.has(t.id)?'checked':''} onchange="tog('task','${t.id}',this.checked)" style="width:auto">`,44,2],
 ['no','ລຳດັບ',([t,l,no])=>no,70],['lv','ປະເພດວຽກ',([t,l])=>l?`<span class="tag doing">ວຽກຍ່ອຍ (ລະດັບ ${l})</span>`:'<span class="tag done">ວຽກຫຼັກ</span>',140],
-['name','ວຽກ',([t,l])=>`<div style="padding-left:${l*18}px">${l?'↳ ':''}${t.is_milestone?'◆ ':''}<b>${E(t.name)}</b>${t.description?`<br><small style="color:var(--mut)">${E(t.description)}</small>`:''}${t.depends_on&&tk(t.depends_on)?`<br><small style="color:var(--mut)">⛓ ຕ້ອງຈົບ: ${E(tk(t.depends_on).name)}${blocked(t)?' (ຍັງບໍ່ສຳເລັດ)':''}</small>`:''}${hist(t).length?`<br><small style="color:var(--warn)">⟲ ປັບ timeline ${hist(t).length} ຄັ້ງ</small>`:''}</div>`,280,2],
-['owner','Owner',([t])=>E(nm(t.owner_id)),130],['ps','ວັນເລີ່ມ (ແຜນ)',([t])=>t.start_date,115],['pe','ວັນສິ້ນສຸດ (ແຜນ)',([t])=>t.due_date,115],['pd','ມື້ແຜນ',([t])=>pd(t),80],
-['as','ວັນເລີ່ມ (ຈິງ)',([t])=>t.actual_start||'–',115],['ae','ວັນສິ້ນສຸດ (ຈິງ)',([t])=>t.actual_end||'–',115],['ad','ມື້ຈິງ',([t])=>ad(t)||'–',80],
+['name','ວຽກ',([t,l])=>`<div style="padding-left:${l*18}px"><div style="display:flex;gap:4px;align-items:center">${l?'↳':''}${t.is_milestone?'◆':''}<input class="ci" style="font-weight:700" value="${E(t.name)}" ${canEdit(t)?'':'disabled'} onchange="setField('${t.id}','name',this.value)"></div><input class="ci" style="margin-top:3px;color:var(--mut)" placeholder="Description" value="${E(t.description)}" ${canEdit(t)?'':'disabled'} onchange="setField('${t.id}','description',this.value)">${t.depends_on&&tk(t.depends_on)?`<br><small style="color:var(--mut)">⛓ ຕ້ອງຈົບ: ${E(tk(t.depends_on).name)}${blocked(t)?' (ຍັງບໍ່ສຳເລັດ)':''}</small>`:''}${hist(t).length?`<br><small style="color:var(--warn)">⟲ ປັບ timeline ${hist(t).length} ຄັ້ງ</small>`:''}</div>`,320,2],
+['owner','Owner',([t])=>`<select class="ci" ${mgr()?'':'disabled'} onchange="setOwner('${t.id}',this.value)">${people().some(u=>u.id==t.owner_id)?'':'<option value=""></option>'}${people().map(u=>`<option value="${u.id}" ${u.id==t.owner_id?'selected':''}>${E(u.name)}</option>`).join('')}</select>`,170],['ps','ວັນເລີ່ມ (ແຜນ)',([t])=>di(t,'start_date'),150],['pe','ວັນສິ້ນສຸດ (ແຜນ)',([t])=>di(t,'due_date'),150],['pd','ມື້ແຜນ',([t])=>pd(t),80],
+['as','ວັນເລີ່ມ (ຈິງ)',([t])=>di(t,'actual_start'),150],['ae','ວັນສິ້ນສຸດ (ຈິງ)',([t])=>di(t,'actual_end'),150],['ad','ມື້ຈິງ',([t])=>ad(t)||'–',80],
 ['pc','% ປະຕິບັດ',([t])=>`<b>${pc(t)}%</b>`,90],['pr','ຄືບໜ້າ',([t])=>t.progress+'%',80],['st','ສະຖານະ',([t])=>tag(t),120],['dl','ລ່າຊ້າ',([t])=>delay(t)?delay(t)+' ມື້':'–',90],['rm','Remark',([t])=>`<textarea rows="1" style="width:100%;min-height:34px;resize:vertical;font-size:13px" ${canEdit(t)?'':'disabled'} onchange="setRemark('${t.id}',this.value)">${E(t.remark)}</textarea>`,220],
 ['act','',([t,l])=>`${canEdit(t)?`<button class="b" onclick="editTask('${t.id}')">ແກ້ໄຂ</button> ${t.status!='done'?`<button class="b" onclick="setStatus(tk('${t.id}'),'done')">✓</button> `:''}`:''}${mgr()?`<button class="b" onclick="editTask(0,'${t.id}')">+ຍ່ອຍ</button> <button class="b" onclick="delTask('${t.id}')">🗑</button> `:''}<button class="b" onclick="showHist('tasks','${t.id}')">🕘</button>`,250,2]];
 function projects(){return (mgr()?'<button class="pri" onclick="editProject()">+ ສ້າງ Project</button> ':'')+colDD('proj')+'<br><br>'+selBar('proj')+`<div class="card">${grid('proj',PCOL,P)}</div>`}
