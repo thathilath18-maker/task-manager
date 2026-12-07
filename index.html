@@ -142,7 +142,7 @@ F(old?'ແກ້ໄຂວຽກ':par?'ເພີ່ມວຽກຍ່ອຍ':'ສ
 ['depends_on','Dependency (ຕ້ອງຈົບວຽກນີ້ກ່ອນ)','select',[['','— ບໍ່ມີ —'],...oth.map(x=>[x.id,x.name])],t.depends_on||''],['status','ສະຖານະ','select',STS.map(x=>[x[0],x[1]+' ('+x[2]+'%)']),t.status],['test_due','ກຳນົດເວລາທົດສອບ','date',0,t.test_due||''],['test_status','ສະຖານະການທົດສອບ','select',TST.map(x=>[x[0],x[1]+' ('+x[2]+'%)']),t.test_status||'tnone'],['is_milestone','Milestone','check',0,t.is_milestone],['remark','Remark','textarea',0,t.remark||''],...(old?[['reason','ເຫດຜົນທີ່ປັບ Timeline','text',0,'']]:[])],o=>{
 if(!o.name||o.due_date<o.start_date)return alert('ກວດສອບຊື່ ແລະ ວັນທີ'),false;
 const h=old&&(o.start_date!=t.start_date||o.due_date!=t.due_date)?{id:uid(),task_id:t.id,old_start:t.start_date,old_due:t.due_date,reason:o.reason,changed_at:new Date().toISOString()}:null;
-const{reason,...r}=o;Object.assign(t,r,{parent_id:r.parent_id||null,depends_on:r.depends_on||null,progress:STP[r.status]??0,test_due:r.test_due||null,actual_start:r.actual_start||null,actual_end:r.actual_end||null,actual_days:r.actual_days===''?null:Math.max(0,+r.actual_days)});applyStatus(t);if(!old)T.push(t);put('tasks',t,!old,bv).then(ok=>{if(ok){syncUp(t);if(h){H.push(h);put('task_history',h,1)}}render()})},hh.length?'<h4>ປະຫວັດ Timeline ເກົ່າ</h4>'+hh.map(h=>`<div class="chip">${h.old_start} → ${h.old_due}<small>${h.changed_at.slice(0,10)}${h.reason?' · '+E(h.reason):''}</small></div>`).join(''):'')}
+const{reason,...r}=o,sw=!old||o.status!=t.status;Object.assign(t,r,{parent_id:r.parent_id||null,depends_on:r.depends_on||null,progress:STP[r.status]??0,test_due:r.test_due||null,actual_start:r.actual_start||null,actual_end:r.actual_end||null,actual_days:r.actual_days===''?null:Math.max(0,+r.actual_days)});if(sw)applyStatus(t);else t.progress=STP[t.status]??0;if(!old)T.push(t);put('tasks',t,!old,bv).then(ok=>{if(ok){syncUp(t);if(h){H.push(h);put('task_history',h,1)}}render()})},hh.length?'<h4>ປະຫວັດ Timeline ເກົ່າ</h4>'+hh.map(h=>`<div class="chip">${h.old_start} → ${h.old_due}<small>${h.changed_at.slice(0,10)}${h.reason?' · '+E(h.reason):''}</small></div>`).join(''):'')}
 function delTask(id){const c=tk(id);if(c&&locked(c)){alert('ວຽກນີ້ຖືກລັອກ (ສົ່ງອະນຸມັດ/ຢືນຢັນແລ້ວ)');return}if(!confirm('ລຶບວຽກນີ້?'))return;{const ds=[id,...descs(id)];T=T.filter(t=>!ds.includes(t.id))}rm('tasks',id);render()}
 const ev=(id,k,v)=>{const t=tk(id);t[k]=v;put('tasks',t)};
 const setRole=(id,r)=>{const u=U.find(x=>x.id==id);u.role=r;sb?sb.from('profiles').update({role:r}).eq('id',id).then(x=>x.error&&alert(x.error.message)):saveLocal()};
@@ -499,8 +499,8 @@ const trs=s=>{if(!RX.length||!/[\u0E80-\u0EFF]/.test(s))return s;RX.forEach(([r,
 /*END_CORE*/
 /* ---------- v12: Gantt = full-timeline shadow bar + colored actual bar on top ---------- */
 function gspan(t){const k=descs(t.id).map(tk).filter(Boolean);
-if(!k.length){const as=t.actual_start||(t.status!='todo'?t.start_date:null);return{ps:t.start_date,pe:t.due_date,as,ae:t.status=='done'?(t.actual_end||t.due_date):null,cls:st(t),par:false}}
-const lv=k.filter(x=>!hasKids(x)),all=[t,...k],ps=all.map(x=>x.start_date).sort()[0],pe=all.map(x=>x.due_date).sort().pop(),as=lv.map(x=>x.actual_start||(x.status!='todo'?x.start_date:null)).filter(Boolean).sort()[0]||null,dn=lv.every(x=>x.status=='done');
+if(!k.length){const as=t.actual_start||null;return{ps:t.start_date,pe:t.due_date,as,ae:t.status=='done'?(t.actual_end||t.due_date):null,cls:st(t),par:false}}
+const lv=k.filter(x=>!hasKids(x)),all=[t,...k],ps=all.map(x=>x.start_date).sort()[0],pe=all.map(x=>x.due_date).sort().pop(),as=lv.map(x=>x.actual_start).filter(Boolean).sort()[0]||null,dn=lv.every(x=>x.status=='done');
 return{ps,pe,as,ae:dn?lv.map(x=>x.actual_end||x.due_date).sort().pop():null,cls:dn?'done':(today>pe?'late':'doing'),par:true}}
 
 /* ---------- v11: 5 statuses, testing, parent %, lock & approval chain ---------- */
@@ -579,7 +579,7 @@ const ghtml=g=>{const sp=g.a.reduce((s,t)=>s+pd(t),0),sa=g.a.reduce((s,t)=>s+ad(
 function gRows(ts,v){const out=[];groups(ts,v).forEach(g=>{out.push({g:ghtml(g)});g.a.forEach((t,i)=>out.push([t,0,''+(i+1),depth(t)]))});return out}
 
 /* ---------- v8: inline editing in tables ---------- */
-const di=(t,k)=>`<input type="date" class="ci" value="${t[k]||''}" ${canEdit(t)?'':'disabled'} onchange="setDate('${t.id}','${k}',this.value)">`;
+const di=(t,k)=>{const inp=`<input type="date" class="ci" value="${t[k]||''}" ${canEdit(t)?'':'disabled'} onchange="setDate('${t.id}','${k}',this.value)">`;return ['actual_start','actual_end','test_due'].includes(k)?`<div style="display:flex;gap:3px;align-items:center">${inp}${t[k]&&canEdit(t)?`<button class="b" title="Clear" style="padding:2px 7px" onclick="setDate('${t.id}','${k}','')">✕</button>`:''}</div>`:inp};
 const pdi=(p,k)=>`<input type="date" class="ci" value="${p[k]||''}" ${mgr()?'':'disabled'} onchange="setPDate('${p.id}','${k}',this.value)">`;
 const BADD='ວັນສິ້ນສຸດຕ້ອງບໍ່ກ່ອນວັນເລີ່ມ';
 function setField(id,k,v){const t=tk(id);if(!t)return;if(k=='name'&&!v.trim()){render();return}if((t[k]||'')==v)return;t[k]=v;put('tasks',t)}
