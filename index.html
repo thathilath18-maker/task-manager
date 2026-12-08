@@ -87,6 +87,12 @@ input[type=checkbox]{padding:0;width:16px;height:16px;border-radius:4px;accent-c
 
 .gb{height:7px;border-radius:4px;overflow:visible}.gs0::after{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}.gs0 .rs{top:-9px;bottom:-9px}
 .gp{height:8px;border-radius:3px;border-left-width:3px;border-right-width:3px}.ga2{height:5px;border-radius:3px}.gx{height:5px;border-radius:3px}.gpc{line-height:14px}
+
+.rt td{padding:3px 8px;vertical-align:middle;line-height:1.3}.rt th{padding:7px 8px}
+.rt .ci{padding:2px 6px;font-size:13px;line-height:1.3;height:28px;border-radius:7px}
+.rt td textarea{min-height:28px!important;height:28px;padding:4px 6px;line-height:1.3;font-size:13px;border-radius:7px}
+.rt .b{padding:2px 8px;font-size:12px;border-radius:7px}.rt .tag{padding:0 8px;font-size:11px}.rt small{font-size:11px;line-height:1.2}
+.rt input[type=checkbox]{width:15px;height:15px}.rt .dw button{padding:2px 6px}
 </style></head><body>
 <div id="login"><div class="l"><b>◆ TaskFlow</b><div><h1>ວາງແຜນ ຕິດຕາມ ແລະ ສົ່ງມອບວຽກ ໃນບ່ອນດຽວ</h1><p>ເຫັນຄວາມລ່າຊ້າກ່ອນມັນຈະເປັນບັນຫາ</p></div><small>✓ Gantt &amp; Dependency · ✓ ເກັບ Timeline ເກົ່າ · ✓ ສິດຕາມ Role</small></div><div class="r"><select class="lsel" style="width:auto;align-self:flex-end" onchange="setLang(this.value)"></select><h2>ຍິນດີຕ້ອນຮັບ!</h2><label>Email<input id="em" type="email"></label><label>Password<input id="pw" type="password"></label><div id="lerr" style="color:var(--bad)"></div><button class="pri" onclick="auth(0)">ເຂົ້າສູ່ລະບົບ</button><button class="b" onclick="auth(1)">ສ້າງບັນຊີ</button></div></div>
 <div class="app"><aside id="side"></aside><main><header class="top"><button class="b mb" onclick="$('#side').classList.toggle('open')">☰</button><div><h2 id="ttl"></h2><small id="sub"></small></div><span class="sp"></span><span id="live" class="tag"></span><select class="lsel" style="width:auto" onchange="setLang(this.value)"></select><select id="pf" onchange="PF=this.value;render()"></select><button class="b" onclick="theme()">◐</button><button class="b" onclick="themeDlg()">🎨</button></header><div id="v"></div></main></div>
@@ -542,7 +548,7 @@ const apBtns=t=>{const s=t.approval_status||'none';let h='';
 if((s=='none'||s=='rejected')&&t.status=='done'&&(t.owner_id==me.id||mgr()))h+=`<button class="b" onclick="submitAp('${t.id}')">📤 ສົ່ງຂໍອະນຸມັດ</button>`;
 if(canApprove(t))h+=`<button class="b" onclick="approveAp('${t.id}')">✔ ອະນຸມັດ</button> <button class="b" onclick="rejectAp('${t.id}')">✖ ປະຕິເສດ</button>`;
 if(s=='approved'&&me.role=='admin')h+=`<button class="b" onclick="unlockAp('${t.id}')">🔓</button>`;return h};
-const apCell=t=>apBadge(t)+(t.approval_status=='rejected'&&t.approval_note?`<br><small style="color:var(--mut)">${E(t.approval_note)}</small>`:'')+`<div style="margin-top:4px">${apBtns(t)}</div>`;
+const apCell=t=>`<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap">${apBadge(t)}${apBtns(t)}</div>`+(t.approval_status=='rejected'&&t.approval_note?`<small style="color:var(--mut)">${E(t.approval_note)}</small>`:'');
 /* members: position + reports-to */
 const posSel=u=>`<select class="ci" ${me.role=='admin'?'':'disabled'} onchange="setProfile('${u.id}','position',this.value)">${Object.entries(POS).map(([k,v])=>`<option value="${k}" ${(u.position||'staff')==k?'selected':''}>${v[0]}</option>`).join('')}</select>`;
 const repSel=u=>`<select class="ci" ${me.role=='admin'?'':'disabled'} onchange="setProfile('${u.id}','reports_to',this.value)"><option value="">— ບໍ່ມີ —</option>${U.filter(x=>x.id!=u.id&&plev(x)>plev(u)).map(x=>`<option value="${x.id}" ${u.reports_to==x.id?'selected':''}>${E(x.name)} (${POS[x.position||'staff'][0]})</option>`).join('')}</select>${!u.reports_to&&plev(u)<4?'<small style="color:var(--warn)"> ⚠ ຍັງບໍ່ລະບຸສາຍງານ</small>':''}`;
